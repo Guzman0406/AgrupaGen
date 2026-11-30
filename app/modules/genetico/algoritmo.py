@@ -99,9 +99,24 @@ def ejecutar(
 
         poblacion = nueva_poblacion
 
+    top_3 = []
+    for individuo, resultado in evaluaciones_ordenadas[:3]:
+        top_3.append(
+            {
+                "individuo": individuo,
+                "num_foros": len(individuo),
+                "temas": [foro.tema for foro in individuo],
+                "o1": resultado["o1"],
+                "o2": resultado["o2"],
+                "o3": resultado["o3"],
+                "aptitud": resultado["aptitud"],
+            }
+        )
+
     return {
         "mejor_individuo": mejor_individuo_de_todos,
         "mejor_aptitud": mejor_aptitud_de_todos,
         "historial_mejor": historial_mejor,
         "historial_promedio": historial_promedio,
+        "top_3": top_3,
     }

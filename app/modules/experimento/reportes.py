@@ -46,3 +46,20 @@ def imprimir_detalle_por_foro(detalle: List[dict]) -> None:
     for fila in detalle:
         nombres = ", ".join(fila["miembros"])
         print(fila["tema"] + ": " + nombres)
+
+
+def imprimir_top_3(top_3: list) -> None:
+    # Imprime la tabla de los 3 mejores repartos 
+
+    encabezado = f"{'#':<4}{'Foros':>7}{'O1':>8}{'O2':>8}{'O3':>8}{'Aptitud':>10}"
+    print(encabezado)
+    print("-" * len(encabezado))
+
+    posicion = 1
+    for fila in top_3:
+        print(
+            f"{posicion:<4}{fila['num_foros']:>7}{fila['o1']:>8.3f}"
+            f"{fila['o2']:>8.3f}{fila['o3']:>8.3f}{fila['aptitud']:>10.4f}"
+        )
+        print("     temas:", ", ".join(fila["temas"]))
+        posicion += 1

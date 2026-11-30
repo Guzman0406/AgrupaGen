@@ -23,8 +23,9 @@ def calcular_o2(foros: List[Foro], personas_por_id: Dict[str, Persona]) -> float
     # Que tan lejos quedo cada persona del tema de su foro
     total = sum(len(f.miembros) for f in foros)
     if total == 0:
-        return  0.0
-    suma_desajuste= sum(
+        return 0.0
+
+    suma_desajuste = sum(
         (10 - personas_por_id[pid].puntajes[foro.tema]) / 10
         for foro in foros
         for pid in foro.miembros

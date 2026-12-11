@@ -4,8 +4,8 @@ Proyecto de la materia Fundamentos de Inteligencia Artificial (FIA). Asigna 100 
 
 ## Equipo
 
-- Angel Eduardo Guzman Lopez (243715) - implementacion
-- Ayelen Monserrath Rodriguez Flores (243681) - documentacion
+- Angel Eduardo Guzman Lopez (243715)
+- Ayelen Monserrath Rodriguez Flores (243681) 
 
 ## Problema
 
@@ -73,6 +73,3 @@ Definidos en `app/core/config.py` y ajustables desde la interfaz:
 | Tamano de torneo | 3 |
 | Elitismo | 2 |
 
-## Documentacion adicional
-
-`documentacion-tecnica-para-ia.md` contiene el detalle tecnico completo de cada funcion, la formula de aptitud y los puntos abiertos de diseno, usado para discutir el proyecto con otro modelo de IA.

@@ -32,7 +32,7 @@ def construir_detalle_por_foro(reparto: Individuo, personas_por_id: Dict[str, Pe
 
 
 def imprimir_detalle_por_foro(detalle: List[dict]) -> None:
-    # Imprime en consola la tabla resumen y, debajo, quien esta en cada foro
+    # Imprime la tabla resumen y, debajo, quien esta en cada foro
 
     encabezado = f"{'Tema':<30}{'Personas':>10}{'Satisfechas':>14}"
     print(encabezado)
@@ -49,7 +49,6 @@ def imprimir_detalle_por_foro(detalle: List[dict]) -> None:
 
 
 def imprimir_top_3(top_3: list) -> None:
-    # Imprime la tabla de los 3 mejores repartos 
 
     encabezado = f"{'#':<4}{'Foros':>7}{'O1':>8}{'O2':>8}{'O3':>8}{'Aptitud':>10}"
     print(encabezado)

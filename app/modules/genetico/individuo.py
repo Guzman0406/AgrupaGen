@@ -1,7 +1,8 @@
 import random
 from typing import List
 
-from app.core.config import MIN_FOROS, MAX_FOROS, NUM_TEMAS, TAMANO_POBLACION, TEMAS
+from app.core.config import NUM_TEMAS, TAMANO_POBLACION, TEMAS
+from app.core.config import calcular_rango_foros
 from app.modules.foros.models import Foro
 from app.modules.personas.models import Persona
 
@@ -39,8 +40,9 @@ def elegir_temas(num_foros: int, personas: List[Persona]) -> List[str]:
 def generar_individuo(personas: List[Persona]) -> Individuo:
     # Arma el reparto al azar
 
-    # decidir si va a haber 9 o 10 foros.
-    num_foros = random.choice([MIN_FOROS, MAX_FOROS])
+    # decidir cuantos foros habra segun la cantidad de personas
+    min_foros, max_foros = calcular_rango_foros(len(personas))
+    num_foros = random.randint(min_foros, max_foros)
 
     # decidir el tema de cada foro.
     temas = elegir_temas(num_foros, personas)

@@ -1,7 +1,7 @@
 import statistics
 from typing import Dict, List
 
-from app.core.config import CUPO_POR_FORO, MIN_PERSONAS_POR_FORO, PENALIZACION_POR_VIOLACION
+from app.core.config import CUPO_POR_FORO, MIN_PERSONAS_POR_FORO, PENALIZACION_POR_VIOLACION, obtener_distancia
 from app.modules.foros.models import Foro
 from app.modules.personas.models import Persona
 
@@ -26,7 +26,7 @@ def calcular_o2(foros: List[Foro], personas_por_id: Dict[str, Persona]) -> float
         return 0.0
 
     suma_desajuste = sum(
-        (10 - personas_por_id[pid].puntajes[foro.tema]) / 10
+        obtener_distancia(personas_por_id[pid].gusto_principal, foro.tema)
         for foro in foros
         for pid in foro.miembros
     )

@@ -3,7 +3,7 @@ entre temas cercanos"""
 import random
 from typing import Dict, List
 
-from app.core.config import NUM_PERSONAS, TEMAS
+from app.core.config import LIMITE_MAX_PERSONAS, LIMITE_MIN_PERSONAS, NUM_PERSONAS, TEMAS
 from app.modules.personas.models import Persona
 
 TEMAS_CERCANOS = {
@@ -44,3 +44,7 @@ def generar_personas(cantidad: int = NUM_PERSONAS, semilla: int = None) -> List[
         puntajes = _generar_puntajes(tema_principal)
         personas.append(Persona(id=f"P{i:02d}", puntajes=puntajes))
     return personas
+
+def cantidad_es_valida(cantidad: int) -> bool:
+    # La cantidad de personas debe estar entre el minimo y el maximo
+    return LIMITE_MIN_PERSONAS <= cantidad <= LIMITE_MAX_PERSONAS

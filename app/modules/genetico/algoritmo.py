@@ -31,15 +31,15 @@ def ejecutar(
     semilla: int = None,
 ) -> dict:
     # Corre el algoritmo genetico completo y devuelve el mejor reparto
-    # encontrado junto con el historial de la aptitud por generacion
-
     if semilla is not None:
         random.seed(semilla)
 
+    # diccionario para busqueda rapida
     personas_por_id = {}
     for persona in personas:
         personas_por_id[persona.id] = persona
 
+    # crea los primeros 50 repartos al azar
     poblacion = generar_poblacion_inicial(personas, tamano_poblacion)
 
     historial_mejor = []
@@ -62,6 +62,7 @@ def ejecutar(
 
         mejor_individuo_actual, mejor_resultado_actual = evaluaciones_ordenadas[0]
 
+        # del mejor individuo suma las aptitudes y la divide para sacar el promedio
         suma_aptitudes = 0.0
         for _, resultado in evaluaciones:
             suma_aptitudes += resultado["aptitud"]

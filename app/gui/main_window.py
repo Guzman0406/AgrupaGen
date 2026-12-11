@@ -2,9 +2,11 @@ import time
 
 import customtkinter as ctk
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
-from tkinter import ttk
+from tkinter import messagebox, ttk
 
 from app.core.config import (
+    LIMITE_MAX_PERSONAS,
+    LIMITE_MIN_PERSONAS,
     MAX_GENERACIONES,
     PROB_CRUCE,
     PROB_MUTACION,
@@ -15,7 +17,8 @@ from app.modules.experimento.graficas import construir_figura_evolucion
 from app.modules.experimento.reportes import construir_detalle_por_foro
 from app.modules.genetico import fitness
 from app.modules.genetico.algoritmo import ejecutar
-from app.modules.personas.service import generar_personas
+from app.modules.personas.service import cantidad_es_valida, generar_personas
+from app.gui.vista_personas_matriz import VentanaPersonasMatriz
 
 ctk.set_appearance_mode("light")
 ctk.set_default_color_theme("blue")
@@ -39,6 +42,7 @@ class VentanaPrincipal(ctk.CTk):
 
         self.detalle_actual = []
         self.canvas_grafica = None
+        self.personas_actual = []
 
      
         self.grid_columnconfigure(0, weight=0)
@@ -83,9 +87,26 @@ class VentanaPrincipal(ctk.CTk):
         )
         self.boton_salir.pack(side="right", padx=20, pady=12)
 
+        self.boton_personas_matriz = ctk.CTkButton(
+            encabezado, text="Personas y Matriz", command=self.abrir_vista_personas_matriz,
+            fg_color=COLOR_TARJETA, hover_color="#f3f4f6", text_color=COLOR_ACENTO,
+            border_width=1, border_color=COLOR_BORDE, width=150,
+        )
+        self.boton_personas_matriz.pack(side="right", padx=(0, 10), pady=12)
+
     def salir(self):
         # Cierra la ventana y termina el programa.
         self.destroy()
+
+    def abrir_vista_personas_matriz(self):
+        if len(self.personas_actual) == 0:
+            messagebox.showwarning(
+                "Sin corrida todavia",
+                "Corre el algoritmo primero para ver las personas de esta corrida.",
+            )
+            return
+
+        VentanaPersonasMatriz(self, self.personas_actual)
 
     def _estilizar_tablas(self):
         estilo = ttk.Style()
@@ -127,6 +148,12 @@ class VentanaPrincipal(ctk.CTk):
         self.slider_cruce, self.label_cruce = self._crear_slider(
             panel, "Probabilidad de cruce", desde=0.0, hasta=1.0, valor_inicial=PROB_CRUCE, es_entero=False
         )
+
+        etiqueta_cantidad = ctk.CTkLabel(panel, text=f"Numero de personas ({LIMITE_MIN_PERSONAS}-{LIMITE_MAX_PERSONAS})")
+        etiqueta_cantidad.pack(pady=(10, 2), padx=10, anchor="w")
+        self.entrada_cantidad = ctk.CTkEntry(panel, placeholder_text="Ej. 100")
+        self.entrada_cantidad.insert(0, "100")
+        self.entrada_cantidad.pack(pady=(0, 5), padx=10, fill="x")
 
         etiqueta_semilla = ctk.CTkLabel(panel, text="Semilla aleatoria (opcional)")
         etiqueta_semilla.pack(pady=(15, 2), padx=10, anchor="w")
@@ -278,6 +305,21 @@ class VentanaPrincipal(ctk.CTk):
 
     # Logica del boton
     def correr_algoritmo(self):
+        # Leemos y validamos la cantidad de personas antes de correr nada.
+        texto_cantidad = self.entrada_cantidad.get().strip()
+        try:
+            cantidad_personas = int(texto_cantidad)
+        except ValueError:
+            messagebox.showerror("Numero invalido", "El numero de personas debe ser un entero.")
+            return
+
+        if not cantidad_es_valida(cantidad_personas):
+            messagebox.showerror(
+                "Numero fuera de rango",
+                f"El numero de personas debe estar entre {LIMITE_MIN_PERSONAS} y {LIMITE_MAX_PERSONAS}.",
+            )
+            return
+
         self.etiqueta_estado.configure(text="Ejecutando...")
         self.update()  # refresca la ventana para que se vea el mensaje antes de bloquear
 
@@ -290,7 +332,8 @@ class VentanaPrincipal(ctk.CTk):
         texto_semilla = self.entrada_semilla.get().strip()
         semilla = int(texto_semilla) if texto_semilla != "" else None
 
-        personas = generar_personas(semilla=semilla)
+        personas = generar_personas(cantidad=cantidad_personas, semilla=semilla)
+        self.personas_actual = personas
         personas_por_id = {}
         for persona in personas:
             personas_por_id[persona.id] = persona

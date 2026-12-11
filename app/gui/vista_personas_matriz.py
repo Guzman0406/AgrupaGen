@@ -22,7 +22,6 @@ TODOS_LOS_TEMAS = "Todos los temas"
 
 
 def _color_para_distancia(distancia):
-    # Devuelve (color_fondo, color_texto) segun que tan lejos estan dos temas
     if distancia == 0.0:
         return COLOR_VERDE_OSCURO, "white"
     if distancia == 0.3:
@@ -33,9 +32,7 @@ def _color_para_distancia(distancia):
 
 
 class VentanaPersonasMatriz(ctk.CTkToplevel):
-    # Vista de solo consulta: muestra las personas de la corrida actual
-    # (las mismas que ya genero correr_algoritmo, no genera unas nuevas)
-    # y la matriz de afinidad fija entre temas.
+
     def __init__(self, master, personas):
         super().__init__(master)
         self.title("ForoGen - Personas y Matriz de Afinidad")
@@ -91,9 +88,6 @@ class VentanaPersonasMatriz(ctk.CTkToplevel):
         self._construir_tab_personas(tab_personas)
         self._construir_tab_matriz(tab_matriz)
 
-    # ------------------------------------------------------------------
-    # Pestaña Personas
-    # ------------------------------------------------------------------
     def _construir_tab_personas(self, contenedor):
         cuerpo = ctk.CTkFrame(contenedor, fg_color="transparent")
         cuerpo.pack(fill="both", expand=True, padx=10, pady=10)
@@ -183,8 +177,7 @@ class VentanaPersonasMatriz(ctk.CTkToplevel):
         )
         etiqueta_ayuda.pack(side="right")
 
-        # Contenedor con scroll vertical Y horizontal (el deslizador de abajo
-        # es para desplazarse a la derecha y ver los temas que no caben a la vista).
+   
         contenedor_scroll = ctk.CTkFrame(frame, fg_color=COLOR_TARJETA, border_width=1, border_color=COLOR_BORDE)
         contenedor_scroll.grid(row=1, column=0, sticky="nsew")
         contenedor_scroll.grid_rowconfigure(0, weight=1)
@@ -337,9 +330,7 @@ class VentanaPersonasMatriz(ctk.CTkToplevel):
                 wraplength=180, justify="left", anchor="w",
             ).pack(anchor="w")
 
-    # ------------------------------------------------------------------
-    # Pestaña Matriz de Afinidad
-    # ------------------------------------------------------------------
+
     def _construir_tab_matriz(self, contenedor):
         titulo = ctk.CTkLabel(
             contenedor, text=f"Matriz de Afinidad ({len(TEMAS)} x {len(TEMAS)})",

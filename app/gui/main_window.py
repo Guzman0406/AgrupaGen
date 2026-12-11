@@ -19,6 +19,7 @@ from app.modules.genetico import fitness
 from app.modules.genetico.algoritmo import ejecutar
 from app.modules.personas.service import cantidad_es_valida, generar_personas
 from app.gui.vista_personas_matriz import VentanaPersonasMatriz
+from app.gui.vista_temas_comunes import VentanaTemasComunes
 
 ctk.set_appearance_mode("light")
 ctk.set_default_color_theme("blue")
@@ -55,7 +56,6 @@ class VentanaPrincipal(ctk.CTk):
         self._construir_panel_parametros()
         self._construir_panel_resultados()
 
-    # Encabezado: logo, titulo, subtitulo y boton de salir
     def _construir_encabezado(self):
         encabezado = ctk.CTkFrame(self, fg_color=COLOR_TARJETA, corner_radius=0, height=70)
         encabezado.grid(row=0, column=0, columnspan=2, sticky="ew")
@@ -94,8 +94,14 @@ class VentanaPrincipal(ctk.CTk):
         )
         self.boton_personas_matriz.pack(side="right", padx=(0, 10), pady=12)
 
+        self.boton_temas_comunes = ctk.CTkButton(
+            encabezado, text="Temas en Comun", command=self.abrir_vista_temas_comunes,
+            fg_color=COLOR_TARJETA, hover_color="#f3f4f6", text_color=COLOR_ACENTO,
+            border_width=1, border_color=COLOR_BORDE, width=150,
+        )
+        self.boton_temas_comunes.pack(side="right", padx=(0, 10), pady=12)
+
     def salir(self):
-        # Cierra la ventana y termina el programa.
         self.destroy()
 
     def abrir_vista_personas_matriz(self):
@@ -107,6 +113,16 @@ class VentanaPrincipal(ctk.CTk):
             return
 
         VentanaPersonasMatriz(self, self.personas_actual)
+
+    def abrir_vista_temas_comunes(self):
+        if len(self.personas_actual) == 0 or len(self.detalle_actual) == 0:
+            messagebox.showwarning(
+                "Sin corrida todavia",
+                "Corre el algoritmo primero para ver los temas en comun de esta corrida.",
+            )
+            return
+
+        VentanaTemasComunes(self, self.personas_actual, self.detalle_actual)
 
     def _estilizar_tablas(self):
         estilo = ttk.Style()
@@ -128,7 +144,6 @@ class VentanaPrincipal(ctk.CTk):
         )
         estilo.map("Treeview", background=[("selected", COLOR_ACENTO)], foreground=[("selected", "white")])
 
-    # Panel izquierdo: sliders, semilla y boton de ejecutar
     def _construir_panel_parametros(self):
         panel = ctk.CTkFrame(self, width=260, fg_color=COLOR_TARJETA, border_width=1, border_color=COLOR_BORDE, corner_radius=12)
         panel.grid(row=1, column=0, sticky="ns", padx=10, pady=10)
@@ -230,7 +245,6 @@ class VentanaPrincipal(ctk.CTk):
 
         return slider, etiqueta_valor
 
-    # Panel derecho: grafica arriba, tablas y textbox abajo
     def _construir_panel_resultados(self):
         panel = ctk.CTkFrame(self)
         panel.grid(row=1, column=1, sticky="nsew", padx=(0, 10), pady=10)
@@ -239,11 +253,9 @@ class VentanaPrincipal(ctk.CTk):
         panel.grid_rowconfigure(1, weight=1)
         panel.grid_columnconfigure(0, weight=1)
 
-        #  Grafica de convergencia 
         self.frame_grafica = ctk.CTkFrame(panel, fg_color=COLOR_TARJETA, border_width=1, border_color=COLOR_BORDE, corner_radius=12)
         self.frame_grafica.grid(row=0, column=0, sticky="nsew", padx=10, pady=(10, 5))
 
-        #  Fila de abajo: tabla de reparto (izquierda) y tabla comparativa (derecha) 
         frame_abajo = ctk.CTkFrame(panel, fg_color="transparent")
         frame_abajo.grid(row=1, column=0, sticky="nsew", padx=10, pady=(5, 10))
         frame_abajo.grid_columnconfigure(0, weight=1)
@@ -300,12 +312,9 @@ class VentanaPrincipal(ctk.CTk):
         self.tabla_comparacion.column("metodo", width=100, anchor="w")
         self.tabla_comparacion.pack(fill="both", expand=True, padx=10, pady=(0, 10))
 
-        # Fila resaltada para el genetico.
         self.tabla_comparacion.tag_configure("genetico", background="#1f6aa5", foreground="white")
 
-    # Logica del boton
     def correr_algoritmo(self):
-        # Leemos y validamos la cantidad de personas antes de correr nada.
         texto_cantidad = self.entrada_cantidad.get().strip()
         try:
             cantidad_personas = int(texto_cantidad)
@@ -321,9 +330,8 @@ class VentanaPrincipal(ctk.CTk):
             return
 
         self.etiqueta_estado.configure(text="Ejecutando...")
-        self.update()  # refresca la ventana para que se vea el mensaje antes de bloquear
+        self.update()  
 
-        # Leemos los valores actuales de los controles.
         tamano_poblacion = round(self.slider_poblacion.get())
         max_generaciones = round(self.slider_generaciones.get())
         prob_mutacion = self.slider_mutacion.get()
@@ -338,7 +346,6 @@ class VentanaPrincipal(ctk.CTk):
         for persona in personas:
             personas_por_id[persona.id] = persona
 
-        #  Correr el genetico una sola vez con los parametros elegidos 
         inicio_genetico = time.time()
         resultado_genetico = ejecutar(
             personas,
@@ -351,13 +358,11 @@ class VentanaPrincipal(ctk.CTk):
         tiempo_genetico = time.time() - inicio_genetico
         evaluacion_genetico = fitness.evaluar(resultado_genetico["mejor_individuo"], personas_por_id)
 
-        #  Correr el codicioso una sola vez 
         inicio_codicioso = time.time()
         reparto_codicioso_actual = reparto_codicioso(personas)
         tiempo_codicioso = time.time() - inicio_codicioso
         evaluacion_codicioso = fitness.evaluar(reparto_codicioso_actual, personas_por_id)
 
-        #  Actualizar todo con los resultados frescos 
         self.detalle_actual = construir_detalle_por_foro(resultado_genetico["mejor_individuo"], personas_por_id)
         self._llenar_tabla_reparto(self.detalle_actual)
         self._llenar_tabla_comparacion(evaluacion_genetico, tiempo_genetico, evaluacion_codicioso, tiempo_codicioso)
